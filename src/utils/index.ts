@@ -1,5 +1,5 @@
 export const getTotalPrice = (items: Food[]) => {
-  return items.reduce((acumulador, valor) => {
+  return items.reduce((acumulador: number, valor: Food) => {
     return (acumulador += valor.preco as number)
   }, 0)
 }
