@@ -45,12 +45,6 @@ const Checkout = () => {
     return containError
   }
 
-  const InputErrorMessage = (fieldName: string, message: string) => {
-    const containError = fieldName in form.touched && fieldName in form.errors
-
-    if (containError) return message
-  }
-
   const form = useFormik({
     initialValues: {
       receiver: '',
@@ -73,33 +67,55 @@ const Checkout = () => {
         .min(5, 'O nome precisa ter pelo menos 5 caracteres')
         .required('Este campo é obrigatório'),
       city: Yup.string()
-        .min(5, 'O nome precisa ter pelo menos 5 caracteres')
+        .min(3, 'O nome precisa ter pelo menos 3 caracteres')
         .required('Este campo é obrigatório'),
       zipcode: Yup.string()
-        .min(9, 'O campo precisa ter 9 caracteres')
-        .max(9, 'O campo precisa ter 9 caracteres')
+        .transform((value) => value.replace(/\D/g, ''))
+        .length(8, 'O CEP deve conter 8 dígitos')
         .required('Este campo é obrigatório'),
-      number: Yup.string()
-        .min(1, 'O nome precisa ter pelo menos 1 caractere')
-        .required('Este campo é obrigatório'),
+      number: Yup.string().required('Este campo é obrigatório'),
       complement: Yup.string().max(
         20,
         'O complemento não pode exceder a 20 caracteres'
       ),
       nameOnCard: Yup.string().when((values, schema) =>
-        payment ? schema.required('Este campo é obrigatório') : schema
+        payment
+          ? schema
+              .required('Este campo é obrigatório')
+              .min(5, 'O nome precisa ter pelo menos 5 caracteres')
+          : schema
       ),
       cardNumber: Yup.string().when((values, schema) =>
-        payment ? schema.required('Este campo é obrigatório') : schema
+        payment
+          ? schema
+              .transform((value) => value.replace(/\D/g, ''))
+              .min(10, 'Mínimo de 10 dígitos')
+              .required('Este campo é obrigatório')
+          : schema
       ),
       cardCode: Yup.string().when((values, schema) =>
-        payment ? schema.required('Este campo é obrigatório') : schema
+        payment
+          ? schema
+              .transform((value) => value.replace(/\D/g, ''))
+              .min(3, '3 dígitos necessários')
+              .required('Este campo é obrigatório')
+          : schema
       ),
       expiryMonth: Yup.string().when((values, schema) =>
-        payment ? schema.required('Este campo é obrigatório') : schema
+        payment
+          ? schema
+              .transform((value) => value.replace(/\D/g, ''))
+              .min(2, '2 dígitos necessários')
+              .required('Este campo é obrigatório')
+          : schema
       ),
       expiryYear: Yup.string().when((values, schema) =>
-        payment ? schema.required('Este campo é obrigatório') : schema
+        payment
+          ? schema
+              .transform((value) => value.replace(/\D/g, ''))
+              .min(2, '2 dígitos necessários')
+              .required('Este campo é obrigatório')
+          : schema
       )
     }),
     onSubmit: (values) => {
@@ -205,7 +221,9 @@ const Checkout = () => {
                   className={checkInputContainError('receiver') ? 'error' : ''}
                 />
                 <small>
-                  {InputErrorMessage('receiver', 'Este campo é obrigatório.')}
+                  {checkInputContainError('receiver')
+                    ? form.errors.receiver || ''
+                    : ''}
                 </small>
               </S.InputGroup>
               <S.InputGroup>
@@ -222,10 +240,9 @@ const Checkout = () => {
                   }
                 />
                 <small>
-                  {InputErrorMessage(
-                    'deliveryAddress',
-                    'Este campo é obrigatório.'
-                  )}
+                  {checkInputContainError('deliveryAddress')
+                    ? form.errors.deliveryAddress || ''
+                    : ''}
                 </small>
               </S.InputGroup>
               <S.InputGroup>
@@ -240,7 +257,7 @@ const Checkout = () => {
                   className={checkInputContainError('city') ? 'error' : ''}
                 />
                 <small>
-                  {InputErrorMessage('city', 'Este campo é obrigatório.')}
+                  {checkInputContainError('city') ? form.errors.city || '' : ''}
                 </small>
               </S.InputGroup>
               <S.Row>
@@ -254,10 +271,12 @@ const Checkout = () => {
                     onChange={form.handleChange}
                     onBlur={checkCep}
                     className={checkInputContainError('zipcode') ? 'error' : ''}
-                    mask="99999-999"
+                    mask="99.999-999"
                   />
                   <small>
-                    {InputErrorMessage('zipcode', 'Este campo é obrigatório.')}
+                    {checkInputContainError('zipcode')
+                      ? form.errors.zipcode || ''
+                      : ''}
                   </small>
                 </S.InputGroup>
                 <S.InputGroup>
@@ -272,7 +291,9 @@ const Checkout = () => {
                     className={checkInputContainError('number') ? 'error' : ''}
                   />
                   <small>
-                    {InputErrorMessage('number', 'Este campo é obrigatório.')}
+                    {checkInputContainError('number')
+                      ? form.errors.number || ''
+                      : ''}
                   </small>
                 </S.InputGroup>
               </S.Row>
@@ -333,10 +354,9 @@ const Checkout = () => {
                     }
                   />
                   <small>
-                    {InputErrorMessage(
-                      'nameOnCard',
-                      'Este campo é obrigatório.'
-                    )}
+                    {checkInputContainError('nameOnCard')
+                      ? form.errors.nameOnCard || ''
+                      : ''}
                   </small>
                 </S.InputGroup>
                 <S.Row>
@@ -352,13 +372,12 @@ const Checkout = () => {
                       className={
                         checkInputContainError('cardNumber') ? 'error' : ''
                       }
-                      mask="9999 9999 9999 9999"
+                      mask="9999 9999 9999 9999 999"
                     />
                     <small>
-                      {InputErrorMessage(
-                        'cardNumber',
-                        'Este campo é obrigatório.'
-                      )}
+                      {checkInputContainError('cardNumber')
+                        ? form.errors.cardNumber || ''
+                        : ''}
                     </small>
                   </S.InputGroup>
                   <S.InputGroup>
@@ -376,10 +395,9 @@ const Checkout = () => {
                       mask="999"
                     />
                     <small>
-                      {InputErrorMessage(
-                        'cardCode',
-                        'Este campo é obrigatório.'
-                      )}
+                      {checkInputContainError('cardCode')
+                        ? form.errors.cardCode || ''
+                        : ''}
                     </small>
                   </S.InputGroup>
                 </S.Row>
@@ -399,10 +417,9 @@ const Checkout = () => {
                       mask="99"
                     />
                     <small>
-                      {InputErrorMessage(
-                        'expiryMonth',
-                        'Este campo é obrigatório.'
-                      )}
+                      {checkInputContainError('expiryMonth')
+                        ? form.errors.expiryMonth || ''
+                        : ''}
                     </small>
                   </S.InputGroup>
                   <S.InputGroup>
@@ -420,10 +437,9 @@ const Checkout = () => {
                       mask="99"
                     />
                     <small>
-                      {InputErrorMessage(
-                        'expiryYear',
-                        'Este campo é obrigatório.'
-                      )}
+                      {checkInputContainError('expiryYear')
+                        ? form.errors.expiryYear || ''
+                        : ''}
                     </small>
                   </S.InputGroup>
                 </S.Row>
